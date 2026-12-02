@@ -19,9 +19,7 @@
 // Task 1 · Temperature
 // Convert degrees Celsius to degrees Fahrenheit:  F = C × 9/5 + 32
 // ---------------------------------------------------------------------------
-let celsiusToFahrenheit c =
-    failwith "TODO"
-
+let celsiusToFahrenheit c = float c * 9.0/5.0 + 32.0
 
 // ---------------------------------------------------------------------------
 // Task 2 · Leap years
@@ -30,7 +28,9 @@ let celsiusToFahrenheit c =
 // Write it WITHOUT `if`: use only comparisons, &&, || and not.
 // ---------------------------------------------------------------------------
 let isLeapYear year =
-    failwith "TODO"
+    // if ((year % 4 = 0) && not(year % 100 = 0))||(year % 400 = 0) then true
+    // else false
+    (year % 4 = 0 && year % 100 <> 0) || (year % 400 = 0)
 
 
 // ---------------------------------------------------------------------------
@@ -41,7 +41,12 @@ let isLeapYear year =
 //  much better way to say "there is no answer".)
 // ---------------------------------------------------------------------------
 let daysInMonth year month =
-    failwith "TODO"
+    if(month=1||month=3||month=5||month=7||month=8||month=10||month=12) then 31
+    elif(month=4||month=6||month=9||month=10||month=11) then 30
+    elif(month=2) then 
+        if(isLeapYear year) then 29 
+        else 28
+    else 0
 
 
 // ---------------------------------------------------------------------------
@@ -50,7 +55,14 @@ let daysInMonth year month =
 //   80+ A | 75–79 B+ | 70–74 B | 65–69 C+ | 60–64 C | 55–59 D+ | 50–54 D | <50 F
 // ---------------------------------------------------------------------------
 let grade score =
-    failwith "TODO"
+    if score >= 80 then "A"
+    elif score >= 75 then "B+"
+    elif score >= 70 then "B"
+    elif score >= 65 then "C+"
+    elif score >= 60 then "C"
+    elif score >= 55 then "D+"
+    elif score >= 50 then "D"
+    else "F"
 
 
 // ---------------------------------------------------------------------------
@@ -65,7 +77,12 @@ let grade score =
 // Use local `let` bindings to name the intermediate values.
 // ---------------------------------------------------------------------------
 let parkingFee minutes =
-    failwith "TODO"
+    if(minutes<=900) then
+        if (minutes<=60) then 0
+        else (minutes + 59 ) / 60 //minutes->hours(round up)
+                             * 20 //hours->fee
+                             - 20 //"the first 60 minutes are free;"
+    else 300
 
 
 // ---------------------------------------------------------------------------
@@ -93,7 +110,9 @@ let electricityBillStatements units =
     bill
 
 let electricityBill units =
-    failwith "TODO"
+    if units > 400.0    then 38.0 + (150.0 * 3.0) + (250.0*4.0) + ((units-400.0)*5.0)
+    elif units > 150.0  then 38.0 + (150.0 * 3.0) + ((units-150.0)*4.0)
+    else                     38.0 + (units*3.0)
 
 
 // ---------------------------------------------------------------------------
@@ -103,11 +122,30 @@ let electricityBill units =
 // using YOUR definition from Task 5, and the substitution rules from the
 // notes. Number each step with the rule you used.
 // ---------------------------------------------------------------------------
+// let parkingFee minutes =
+//     if(minutes<=900) then
+//         if (minutes<=60) then 0
+//         else ( minutes + 59 ) / 60 * 20 - 20
+//     else 300
 //
-//    parkingFee 150
-//  ⇝ ...
-//
-
+//    parkingFee 150                                
+//⇝   if(150<=900) then                           (3)minutes<=900
+//         if (150<=60) then 0
+//         else ( 150 + 59 ) / 60 * 20 - 20
+//     else 300
+//⇝   if(true) then                               (4)Evaluate an operator (+, *, >, …) 
+//         if (150<=60) then 0
+//         else ( 150 + 59 ) / 60 * 20 - 20
+//     else 300
+//⇝   if (150<=60) then 0                         (5)Evaluate an if, keep the chosen branch
+//     else ( 150 + 59 ) / 60 * 20 - 20
+//⇝   if (false) then 0                           (4)
+//     else ( 150 + 59 ) / 60 * 20 - 20
+//⇝   ( 150 + 59 ) / 60 * 20 - 20                 (5)
+//⇝   (209) / 60 * 20 - 20                        (4)
+//⇝   3 * 20 - 20                                 (4)
+//⇝   60 - 20                                     (4)
+//⇝   40                                          (4)
 
 // ---------------------------------------------------------------------------
 // Task 8 · (Challenge) Formatting a duration
@@ -117,9 +155,13 @@ let electricityBill units =
 // Hint: inside an interpolated string, {n:D2} prints an int with at least
 // two digits, e.g. $"{5:D2}" is "05".
 // ---------------------------------------------------------------------------
-let formatDuration seconds =
-    failwith "TODO"
 
+//hour = sec/3600
+//min = sec%3600/60
+//sec = sec%60
+
+let formatDuration seconds =
+    $"{seconds/3600}h {seconds%3600/60:D2}m {seconds%60:D2}s"
 
 // <runner>
 // ===========================================================================
