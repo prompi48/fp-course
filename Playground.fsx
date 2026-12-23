@@ -103,3 +103,77 @@ let twice f x = f (f x)
 let laugh = repeat "ha"
 power 10.0
 twice twice (add 1) 0
+
+let scores = [72; 85; 90]
+let record = ("Nattapong", 21, true)
+let (name, age, enrolled) = record
+let _, _, enrooo = record //จะเอาค่าที่ห้าก็ต้อง  _,_,_,_,fifth
+
+
+let distance (x1, y1) (x2, y2) =
+    sqrt ((x2 - x1) ** 2.0 + (y2 - y1) ** 2.0)
+let d = distance (0.0, 0.0) (3.0, 4.0)   // 5.0
+
+let distance p1 p2 =
+    let x1, y1 = p1
+    let x2, y2 = p2
+    sqrt ((x2 - x1) ** 2.0 + (y2 - y1) ** 2.0)
+let d = distance (0.0, 0.0) (3.0, 4.0)   
+
+let rec evens xs =
+    match xs with
+    | [] -> []
+    | x :: rest when x % 2 = 0 -> x :: evens rest
+    | _ :: rest -> evens rest
+
+let rec doubleAll xs =
+    match xs with
+    |[] -> []
+    |x :: xs' -> 2 * x :: doubleAll xs'
+doubleAll [9;-85;11] 
+
+let rec concat xss =
+    match xss with
+    | [] -> []
+    | xs :: rest -> List.append xs (concat rest) // xs @ (concat rest)
+
+let rec concat xss =
+    match xss with
+    | [] -> []
+    | xs :: rest ->  xs @ (concat rest)
+
+let rec sumOfSquares xs =
+    match xs with
+    | [] -> 0
+    | x :: rest -> x*x + sumOfSquares rest
+sumOfSquares [1; 2; 3]
+
+let rec lastOf xs =
+    match xs with
+    | [] -> failwith "lastOf: empty list"
+    | [x] -> x
+    | x :: rest -> lastOf rest
+lastOf [1; 2; 3]
+
+let rec zip xs ys =
+    match xs, ys with
+    | x :: xs', y :: ys' -> (x, y) :: zip xs' ys'
+    | _ -> []
+zip [8; 6; 7; 9] ['a'; 'z']
+
+let rec split xs =
+    match xs with
+    | [] -> ([], [])
+    | [x] -> ([x], [])
+    | x :: y :: rest ->
+        let (odds, evens) = split rest
+        (x :: odds, y :: evens)
+split [9; 2; 7; 5];;
+
+
+let rec updatePrice key newPrice table =
+    match table with
+    | [] -> []
+    | (k, v) :: rest when k = key -> (k,newPrice) :: updatePrice key newPrice rest
+    | _ :: rest -> _ :: updatePrice key newPrice rest
+updatePrice "tea" 50 [("coffee", 55); ("tea", 45)]

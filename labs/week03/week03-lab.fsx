@@ -20,14 +20,32 @@
 //    - Don't change the tests.
 // ===========================================================================
 
+// The recipe, for lists
+// 1.Type — Usually something like 'a list -> ….
+// 2.Base case — The empty list []. What should the answer be for no elements at all?
+// 3.Recursive case — A non-empty list x :: rest. Trust the function on rest, and combine that result with x.
+// 4.Check — Trace a short list. The check for “getting smaller” is free: rest is always one element shorter than x :: rest.
+
 
 // ---------------------------------------------------------------------------
 // Task 1 · Counting
 // countOf x xs = how many times x occurs in xs.
 // countOf 2 [2; 1; 2; 3] = 2
 // ---------------------------------------------------------------------------
+// Shape: combine all
+// Recipe:
+//   1. Type: 'a -> 'a list -> int when 'a : equality
+//   2. Base case: [] -> 0
+//   3. Recursive case:
+//        - head :: rest when head = x -> 1 + countOf x rest
+//        - _ :: rest -> countOf x rest
+//   4. Check: countOf 2 [2; 1; 2; 3] -> 1 + (0 + (1 + (0 + 0))) = 2
+// ---------------------------------------------------------------------------
 let rec countOf x xs =
-    failwith "TODO"
+    match xs with
+    | [] -> 0
+    | head :: rest when head = x -> 1 + countOf x rest
+    | head :: rest -> countOf x rest
 
 
 // ---------------------------------------------------------------------------
@@ -36,8 +54,20 @@ let rec countOf x xs =
 // squaresOfOdds [1; 2; 3; 4; 5] = [1; 9; 25]
 // (Watch out: the remainder of a negative odd number is -1 in F#, not 1.)
 // ---------------------------------------------------------------------------
+// Shape: keep some + transform each
+// Recipe:
+//   1. Type: int list -> int list
+//   2. Base case: [] -> []
+//   3. Recursive case:
+//        - x :: rest when x % 2 <> 0 -> x * x :: squaresOfOdds rest
+//        - _ :: rest -> squaresOfOdds rest
+//   4. Check: squaresOfOdds [1; 2; 3] -> 1 :: squaresOfOdds [2; 3] -> 1 :: 9 :: [] = [1; 9]
+// ---------------------------------------------------------------------------
 let rec squaresOfOdds xs =
-    failwith "TODO"
+    match xs with
+    | [] -> []
+    | x :: rest when x % 2 <> 0 -> x*x :: squaresOfOdds rest
+    | x :: rest -> squaresOfOdds rest
 
 
 // ---------------------------------------------------------------------------
@@ -45,17 +75,38 @@ let rec squaresOfOdds xs =
 // Remove ADJACENT duplicates: compress [1; 1; 2; 3; 3; 3; 1] = [1; 2; 3; 1]
 // Hint: the pattern x :: y :: rest looks at two elements at once.
 // ---------------------------------------------------------------------------
+// Shape: keep some
+// Recipe:
+//   1. Type: 'a list -> 'a list when 'a : equality
+//   2. Base case: [] -> []; [ x ] -> [ x ]
+//   3. Recursive case:
+//        - x :: y :: rest when x = y -> compress (y :: rest)
+//        - x :: y :: rest -> x :: compress (y :: rest)
+//   4. Check: compress [1; 1; 2] -> compress [1; 2] -> 1 :: compress [2] -> [1; 2]
+// ---------------------------------------------------------------------------
 let rec compress xs =
-    failwith "TODO"
-
-
+    match xs with
+    | [] -> []
+    | [ x ] -> [ x ]
+    | x :: y :: rest when x = y -> compress (y :: rest)
+    | x :: y :: rest -> x :: compress (y :: rest)
 // ---------------------------------------------------------------------------
 // Task 4 · Is it sorted?
 // isSorted xs = is every element <= the next one?
 // isSorted [1; 2; 2; 5] = true, isSorted [3; 1] = false, isSorted [] = true
 // ---------------------------------------------------------------------------
+// Shape: stop early
+// Recipe:
+//   1. Type: 'a list -> bool when 'a : comparison
+//   2. Base case: [] -> true (and [ _ ] -> true)
+//   3. Recursive case: x :: y :: rest -> x <= y && isSorted (y :: rest)
+//   4. Check: [3; 1] -> 3 <= 1 is false -> false
+// ---------------------------------------------------------------------------
 let rec isSorted xs =
-    failwith "TODO"
+    match xs with
+    | [] -> true
+    | [ _ ] -> true
+    | x :: y :: rest -> x <= y && isSorted (y :: rest)
 
 
 // ---------------------------------------------------------------------------
@@ -63,8 +114,16 @@ let rec isSorted xs =
 // countdownList n = [n; n-1; ...; 1], for n >= 0.  countdownList 0 = []
 // Build it by recursion on n: DON'T use a range [n .. -1 .. 1].
 // ---------------------------------------------------------------------------
+// Shape: each to many
+// Recipe:
+//   1. Type: int -> int list
+//   2. Base case: n <= 0 -> []
+//   3. Recursive case: n -> n :: countdownList (n - 1)
+//   4. Check: countdownList 2 -> 2 :: countdownList 1 -> 2 :: 1 :: [] -> [2; 1]
+// ---------------------------------------------------------------------------
 let rec countdownList n =
-    failwith "TODO"
+    if n <= 0 then []
+    else n :: countdownList (n - 1)
 
 
 // ---------------------------------------------------------------------------
@@ -74,8 +133,23 @@ let rec countdownList n =
 // indexOf 'c' ['a'; 'b'; 'c'] = 2,  indexOf 9 [1; 2] = -1
 // Hint: trust indexOf x rest. If it is -1, so is the answer. Otherwise...?
 // ---------------------------------------------------------------------------
+// Shape: stop early
+// Recipe:
+//   1. Type: 'a -> 'a list -> int when 'a : equality
+//   2. Base case: [] -> -1
+//   3. Recursive case:
+//        - head :: rest when head = x -> 0
+//        - _ :: rest -> match indexOf x rest with -1 -> -1 | i -> 1 + i
+//   4. Check: indexOf 'c' ['a'; 'b'; 'c'] -> 1 + (1 + 0) = 2
+// ---------------------------------------------------------------------------
 let rec indexOf x xs =
-    failwith "TODO"
+    match xs with
+    | [] -> -1
+    | head :: _ when head = x -> 0
+    | _ :: rest ->
+        match indexOf x rest with
+        | -1 -> -1
+        | i -> 1 + i
 
 
 // ---------------------------------------------------------------------------
@@ -85,8 +159,22 @@ let rec indexOf x xs =
 // For an empty list: failwith "minMax: empty list"
 // Hint: like sumProd in the notes, take apart the recursive call's result.
 // ---------------------------------------------------------------------------
+// Shape: combine all
+// Recipe:
+//   1. Type: 'a list -> 'a * 'a when 'a : comparison
+//   2. Base case: [] -> failwith "minMax: empty list"; [ x ] -> (x, x)
+//   3. Recursive case: x :: rest ->
+//        let (lo, hi) = minMax rest
+//        (min x lo, max x hi)
+//   4. Check: minMax [5] -> (5, 5); minMax [3; 9; 2] -> (2, 9)
+// ---------------------------------------------------------------------------
 let rec minMax xs =
-    failwith "TODO"
+    match xs with
+    | [] -> failwith "minMax: empty list"
+    | [ x ] -> (x, x)
+    | x :: rest ->
+        let (lo, hi) = minMax rest
+        (min x lo, max x hi)
 
 
 // ---------------------------------------------------------------------------
@@ -107,8 +195,17 @@ let rec lookup key table =
 
 let menu = [ ("coffee", 55); ("tea", 45); ("cake", 80); ("water", 15) ]
 
+// Shape: combine all
+// Recipe:
+//   1. Type: (string * int) list -> (string * int) list -> int
+//   2. Base case: [] -> 0
+//   3. Recursive case: (item, qty) :: rest -> lookup item table * qty + billTotal table rest
+//   4. Check: [("coffee", 2)] against menu -> 55 * 2 + 0 = 110
+// ---------------------------------------------------------------------------
 let rec billTotal table order =
-    failwith "TODO"
+    match order with
+    | [] -> 0
+    | (item, qty) :: rest -> lookup item table * qty + billTotal table rest
 
 
 // ---------------------------------------------------------------------------
@@ -118,11 +215,31 @@ let rec billTotal table order =
 // insertionSort xs  sorts a list, using insert.
 //     insertionSort [3; 1; 2] = [1; 2; 3]
 // ---------------------------------------------------------------------------
+// Shape:
+//   - insert: each to many(or keep some)
+//   - insertionSort: combine all
+// Recipe for insert:
+//   1. Type: 'a -> 'a list -> 'a list when 'a : comparison
+//   2. Base case: [] -> [ x ]
+//   3. Recursive case: h :: rest -> if x <= h then x :: h :: rest else h :: insert x rest
+//   4. Check: insert 4 [1; 3; 5] -> [1; 3; 4; 5]
+// Recipe for insertionSort:
+//   1. Type: 'a list -> 'a list when 'a : comparison
+//   2. Base case: [] -> []
+//   3. Recursive case: x :: rest -> insert x (insertionSort rest)
+//   4. Check: insertionSort [3; 1; 2] -> [1; 2; 3]
+// ---------------------------------------------------------------------------
 let rec insert x sorted =
-    failwith "TODO"
+    match sorted with
+    | [] -> [ x ]
+    | h :: rest ->
+        if x <= h then x :: h :: rest
+        else h :: insert x rest
 
 let rec insertionSort xs =
-    failwith "TODO"
+    match xs with
+    | [] -> []
+    | x :: rest -> insert x (insertionSort rest)
 
 
 // ---------------------------------------------------------------------------
@@ -141,14 +258,32 @@ let rec reverse xs =
     | [] -> []
     | x :: rest -> reverse rest @ [ x ]
 
+// Shape:
+//   - isPalindrome: transform each 
+//   - countVowelsIn: combine all
+//   - countVowels: combine all
+// Recipe:
+//   1. Types: string -> bool; char list -> int; string -> int
+//   2. Base case: [] -> 0
+//   3. Recursive case: c :: rest -> (if isVowel c then 1 else 0) + countVowelsIn rest
+//   4. Check: isPalindrome "level" -> true; countVowels "functional" -> 4
+// ---------------------------------------------------------------------------
 let isPalindrome (s: string) =
-    failwith "TODO"
+    let chars = List.ofSeq s
+    chars = reverse chars
+
+let isVowel c =
+    c = 'a' || c = 'e' || c = 'i' || c = 'o' || c = 'u'
 
 let rec countVowelsIn (cs: char list) =
-    failwith "TODO"
+    match cs with
+    | [] -> 0
+    | c :: rest ->
+        let n = if isVowel c then 1 else 0
+        n + countVowelsIn rest
 
 let countVowels (s: string) =
-    failwith "TODO"
+    countVowelsIn (List.ofSeq s)
 
 
 // ---------------------------------------------------------------------------
@@ -158,7 +293,10 @@ let countVowels (s: string) =
 // ---------------------------------------------------------------------------
 //
 //    compress [1; 1; 2] = ...
-//
+//   ⇝ compress [1; 2]          (3) x ↦ 1, y ↦ 1, rest ↦ [2]; 1 = 1 is true
+//   ⇝ 1 :: compress [2]        (3) x ↦ 1, y ↦ 2, rest ↦ []; 1 = 2 is false
+//   ⇝ 1 :: [2]                 (3) [2] matches [ x ] with x ↦ 2
+//   ⇝ [1; 2]                   (4) list cons ::
 
 
 // ---------------------------------------------------------------------------
@@ -187,11 +325,44 @@ let rec merge xs ys =
         if x <= y then x :: merge xs' ys
         else y :: merge xs ys'
 
+// ---------------------------------------------------------------------------
+// Task 12(a) · mergeSort
+// Shape: combine all (divide-and-conquer split + merge)
+// Recipe:
+//   1. Type: 'a list -> 'a list when 'a : comparison
+//   2. Base case: [] -> []; [ x ] -> [ x ]
+//   3. Recursive case: split into left/right, sort both, merge results
+//   4. Check: mergeSort [3; 1; 2] -> [1; 2; 3]
+// ---------------------------------------------------------------------------
 let rec mergeSort xs =
-    failwith "TODO"
+    match xs with
+    | [] -> []
+    | [ x ] -> [ x ]
+    | _ ->
+        let (left, right) = split xs
+        merge (mergeSort left) (mergeSort right)
 
+// ---------------------------------------------------------------------------
+// Task 12(b) · runLength
+// Shape: each to many / combine all (groups adjacent equal elements)
+// Recipe:
+//   1. Type: 'a list -> ('a * int) list when 'a : equality
+//   2. Base case: [] -> []
+//   3. Recursive case: x :: rest ->
+//        match runLength rest with
+//        | [] -> [ (x, 1) ]
+//        | (y, count) :: tail when x = y -> (x, count + 1) :: tail
+//        | runs -> (x, 1) :: runs
+//   4. Check: runLength ['a'; 'a'; 'b'] -> [('a', 2); ('b', 1)]
+// ---------------------------------------------------------------------------
 let rec runLength xs =
-    failwith "TODO"
+    match xs with
+    | [] -> []
+    | x :: rest ->
+        match runLength rest with
+        | [] -> [ (x, 1) ]
+        | (y, count) :: tail when x = y -> (x, count + 1) :: tail
+        | runs -> (x, 1) :: runs
 
 
 // <runner>
