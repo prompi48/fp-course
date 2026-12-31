@@ -47,13 +47,22 @@ type Card = { Rank: Rank; Suit: Suit }
 // Hint: write small helpers rankText and suitText first.
 // ---------------------------------------------------------------------------
 let rankText rank =
-    failwith "TODO"
+    match rank with
+    | Number n -> string n
+    | Jack -> "Jack"
+    | Queen -> "Queen"
+    | King -> "King"
+    | Ace -> "Ace"
 
 let suitText suit =
-    failwith "TODO"
+    match suit with
+    | Clubs -> "Clubs"
+    | Diamonds -> "Diamonds"
+    | Hearts -> "Hearts"
+    | Spades -> "Spades"
 
 let cardText card =
-    failwith "TODO"
+    sprintf "%s of %s" (rankText card.Rank) (suitText card.Suit)
 
 
 // ---------------------------------------------------------------------------
@@ -62,10 +71,15 @@ let cardText card =
 // handValue [ {Rank = Ace; ...}; {Rank = King; ...} ] = 21
 // ---------------------------------------------------------------------------
 let cardValue card =
-    failwith "TODO"
+    match card.Rank with
+    | Number n -> n
+    | Jack | Queen | King -> 10
+    | Ace -> 11
 
 let rec handValue cards =
-    failwith "TODO"
+    match cards with
+    | [] -> 0
+    | head :: tail -> cardValue head + handValue tail
 
 
 // ---------------------------------------------------------------------------
@@ -73,7 +87,14 @@ let rec handValue cards =
 // isFlush cards = do all the cards have the same suit?  isFlush [] = true
 // ---------------------------------------------------------------------------
 let rec isFlush cards =
-    failwith "TODO"
+    match cards with
+    | [] -> true
+    | [ _ ] -> true
+    | first :: (second :: _ as rest) ->
+        if first.Suit = second.Suit then
+            isFlush rest
+        else
+            false
 
 
 // ===========================================================================
@@ -92,10 +113,19 @@ type Shape =
 // (If two have the same area, return either.)
 // ---------------------------------------------------------------------------
 let area shape =
-    failwith "TODO"
+    match shape with
+    | Circle r -> System.Math.PI * r * r
+    | Rectangle (w, h) -> w * h
+    | Square s -> s * s
 
 let rec tryLargest shapes =
-    failwith "TODO"
+    match shapes with
+    | [] -> None
+    | head :: tail ->
+        match tryLargest tail with
+        | None -> Some head
+        | Some bestTail ->
+            if area head >= area bestTail then Some head else Some bestTail
 
 
 // ===========================================================================
@@ -129,7 +159,19 @@ let monthFromNumber n =
 // nextMonth December = January. List the cases; no wildcard.
 // ---------------------------------------------------------------------------
 let nextMonth month =
-    failwith "TODO"
+    match month with
+    | December -> January
+    | January -> February
+    | February -> March
+    | March -> April
+    | April -> May
+    | May -> June
+    | June -> July
+    | July -> August
+    | August -> September
+    | September -> October
+    | October -> November
+    | November -> December
 
 // ---------------------------------------------------------------------------
 // Task 6 · The Week 1 hack, fixed
@@ -139,7 +181,9 @@ let nextMonth month =
 // Use monthFromNumber and daysIn.
 // ---------------------------------------------------------------------------
 let daysInMonth year monthNumber =
-    failwith "TODO"
+    match monthFromNumber monthNumber with
+    | Some month -> Some (daysIn year month)
+    | None -> None
 
 
 // ===========================================================================
@@ -169,7 +213,11 @@ let menu =
 // tryFindArticle "zz" menu = None
 // ---------------------------------------------------------------------------
 let rec tryFindArticle code register =
-    failwith "TODO"
+    match register with
+    | [] -> None
+    | (c, article) :: tail ->
+        if c = code then Some article
+        else tryFindArticle code tail
 
 // ---------------------------------------------------------------------------
 // Task 8 · Discounts
@@ -179,7 +227,10 @@ let rec tryFindArticle code register =
 //   A price can never go below 0: FixedOff 100 on 45 -> 0
 // ---------------------------------------------------------------------------
 let discounted discount price =
-    failwith "TODO"
+    match discount with
+    | NoDiscount -> price
+    | PercentOff p -> price * (100 - p) / 100
+    | FixedOff baht -> max 0 (price - baht)
 
 // ---------------------------------------------------------------------------
 // Task 9 · A price rise
@@ -188,7 +239,11 @@ let discounted discount price =
 // { article with Price = ... }.
 // ---------------------------------------------------------------------------
 let rec raiseAll percent register =
-    failwith "TODO"
+    match register with
+    | [] -> []
+    | (code, article) :: tail ->
+        let newPrice = article.Price * (100 + percent) / 100
+        (code, { article with Price = newPrice }) :: raiseAll percent tail
 
 // ---------------------------------------------------------------------------
 // Task 10 · Paying
@@ -198,7 +253,11 @@ let rec raiseAll percent register =
 //   Card or PromptPay       -> Some 0
 // ---------------------------------------------------------------------------
 let changeDue total payment =
-    failwith "TODO"
+    match payment with
+    | Cash received ->
+        if received >= total then Some (received - total)
+        else None
+    | Card _ | PromptPay _ -> Some 0
 
 
 // ===========================================================================
@@ -207,9 +266,27 @@ let changeDue total payment =
 // Task 11
 //   (a) How many values does each type have?  Suit, Suit * bool,
 //       Suit option, Discount (explain why the answer is "very many").
+
+// Suit: 4 ค่า (Clubs, Diamonds, Hearts, Spades)
+// Suit * bool: 8 ค่า (4 x 2)
+// Suit option: 5 ค่า (4 + 1 คือ Some ทั้ง 4 ดอก กับ None)
+// Discount: เยอะมาก เพราะ PercentOff และ FixedOff เก็บค่า int แบบ 32-bit (อย่างละ 2^32 ค่า) รวมกับ NoDiscount จะได้ 1 + 2^32 + 2^32 ค่า แม้ในชีวิตจริงจะมีแค่ไม่กี่ค่าที่สมเหตุสมผล
+
 //   (b) A student modelled a café order's status as
 //          { IsPaid: bool; IsServed: bool; IsRefunded: bool }
 //       How many values? Which ones are nonsense? Write a union instead.
+
+// จำนวนค่า: มี bool 3 ตัว จึงมี 2 x 2 x 2 = 8 รูปแบบ
+
+// ค่าที่ไม่สมเหตุสมผล: ทำให้เกิดสถานะที่เป็นไปไม่ได้หรือกำกวม เช่น
+// - IsPaid = false, IsServed = true (ยังไม่ได้จ่ายแต่เสิร์ฟแล้ว)
+// - IsPaid = false, IsRefunded = true (ยังไม่ได้จ่ายแต่คืนเงินแล้ว)
+
+// type OrderStatus =
+//     | PendingPayment
+//     | Paid
+//     | Served
+//     | Refunded
 // ---------------------------------------------------------------------------
 
 
@@ -231,8 +308,21 @@ type Expr =
 // Hint: evaluate both sides first; each result is an option.
 // ---------------------------------------------------------------------------
 let rec eval expr =
-    failwith "TODO"
-
+    match expr with
+    | Num n -> Some n
+    | Add (lhs, rhs) ->
+        match eval lhs, eval rhs with
+        | Some a, Some b -> Some (a + b)
+        | _ -> None
+    | Mul (lhs, rhs) ->
+        match eval lhs, eval rhs with
+        | Some a, Some b -> Some (a * b)
+        | _ -> None
+    | Div (lhs, rhs) ->
+        match eval lhs, eval rhs with
+        | Some _, Some 0 -> None
+        | Some a, Some b -> Some (a / b)
+        | _ -> None
 
 // <runner>
 // ===========================================================================
